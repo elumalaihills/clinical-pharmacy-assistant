@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Drug Database</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #075985;
+    color: white;
+    text-align: center;
+    padding: 25px 12px;
+}
+
+header h1 { margin: 0 0 8px; font-size: 24px; }
+header p { margin: 0; font-size: 14px; }
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 16px;
+}
+
+.stats {
+    background: white;
+    text-align: center;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.stats strong {
+    display: block;
+    color: #0284c7;
+    font-size: 30px;
+}
+
+#search {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+#search:focus { border-color: #0284c7; }
+
+.tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    background: #0284c7;
+    color: white;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#drugList {
+    display: grid;
+    gap: 12px;
+}
+
+.drug-card {
+    background: white;
+    padding: 17px;
+    border-radius: 12px;
+    box-shadow: 0 2px 7px #0000000d;
+}
+
+.drug-card h3 {
+    color: #075985;
+    margin: 0 0 12px;
+    font-size: 19px;
+}
+
+.drug-card p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.strength {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.missing {
+    color: #b45309;
+}
+
+.empty {
+    text-align: center;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.disclaimer {
+    background: #fff7ed;
+    padding: 14px;
+    border-left: 4px solid #f59e0b;
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💊 HOSPITAL DRUG DATABASE</h1>
+    <p>Drug Information Search Portal</p>
+</header>
+
+<div class="container">
+
+    <div class="stats">
+        TOTAL DRUG ENTRIES
+        <strong id="total">0</strong>
+        <span>Hospital Drug Master</span>
+    </div>
+
+    <input
+        type="search"
+        id="search"
+        placeholder="🔍 Search drug name..."
+        autocomplete="off"
+    >
+
+    <div class="tools">
+        <span id="count">Loading drugs...</span>
+        <button onclick="clearSearch()">Clear Search</button>
+    </div>
+
+    <div id="drugList"></div>
+
+    <div class="disclaimer">
+        <b>Medical Disclaimer:</b>
+        This website is for drug information reference only.
+        Verify all drug strengths and doses with approved
+        hospital protocols and current clinical references.
+        Do not use unverified information for prescribing
+        or administration.
+    </div>
+
+</div>
+
+<footer>
+    Hospital Drug Database | Educational Reference Portal
+</footer>
+
+<script>
+
+// COMPLETE DRUG DATABASE
+// Original names and strengths supplied by the user.
+
+const drugs = [
+["Amlodipine","5 mg"],
+["Aspirin","150 mg"],
+["Atorvas","10 mg"],
+["Amoxicillin","250 mg"],
+["Atenolol",""],
+["Atropine",""],
+["Alprazolam",""],
+["Albendazole","400 mg"],
+["Azathioprine","50 mg"],
+["Amitriptyline",""],
+["Azithromycin","500 mg"],
+["Amoxyclauv",""],
+["Ambroxol",""],
+["Amikacin","500 mg and 100 mg"],
+["Adrenaline",""],
+["Acyclovir","200 mg"],
+["Ampicillin","500 mg"],
+["B complex",""],
+["Bethamethasone",""],
+["Bisacodyl",""],
+["Betahistine",""],
+["Budesonide",""],
+["Calcium",""],
+["Clobazam",""],
+["Cefoperazone/sulbactam",""],
+["Cefotaxime","250 mg, 500 mg and 1 g"],
+["Ceftriaxone","500 mg and 1 g"],
+["Cephalexin","250 mg"],
+["Chymoral forte",""],
+["Clindamycin",""],
+["Clopilet",""],
+["Calcium gluconate",""],
+["Carbamazepine",""],
+["Calcium","300 mg"],
+["Cabergoline","0.5 mg"],
+["Cefixime","200 mg"],
+["Ciprofloxacin","200mh"],
+["Cetirizine","10 mg"],
+["Cinnarizine",""],
+["Chloroquine",""],
+["Chlorphenoramine","4 mg"],
+["Clonazepam",""],
+["Clotrimazole",""],
+["Chlorpheniramine",""],
+["Cyclophosphamide",""],
+["Dapagliflozin",""],
+["Dopamine",""],
+["Dobutamine",""],
+["Dicylomine",""],
+["Diclofenac",""],
+["Dexamethasone",""],
+["Digoxin",""],
+["Dextromethorphan+ CPM",""],
+["Domperidone",""],
+["Diazepam",""],
+["Diethylcarbamazine",""],
+["Drotaverine",""],
+["Doxycycline",""],
+["Deriphylline",""],
+["Erythromycin","250 mg"],
+["Enaxaparin",""],
+["Enalapril","2.5 mg"],
+["Erythropoietin",""],
+["Ephedrine",""],
+["Escitralopram",""],
+["Fluconazole","150 mg"],
+["Ferrous sulphate+folic acid",""],
+["Fluticasone",""],
+["Gabapentin",""],
+["Gentamicin","40 mg"],
+["Glimipiride","1 mg"],
+["Glipizide",""],
+["Hydrocortisone","100 mg"],
+["Human actrapid",""],
+["Human mixtard",""],
+["Human albumin",""],
+["Haloperidol",""],
+["Itraconazole",""],
+["Ivermectin",""],
+["Ibuprofen",""],
+["Imipenam",""],
+["Ivarbradine",""],
+["Isordril",""],
+["Isophane insulin",""],
+["Iron sucrose",""],
+["Ketamine",""],
+["Linezolid",""],
+["Lorapezam",""],
+["Levosalbutamol",""],
+["Levofloxacin",""],
+["Lidocaine",""],
+["Midazolam",""],
+["Meropenam",""],
+["Metformin",""],
+["Metaprolol",""],
+["Metronidazole",""],
+["Methotrexate",""],
+["Metoclopramide",""],
+["Misoprostol",""],
+["Moxifloxacin",""],
+["Multivitamin",""],
+["Nifedipine","10 mg"],
+["Nitrofurantoin",""],
+["Natrexone",""],
+["NAC",""],
+["Norethisterone",""],
+["Noradrenaline",""],
+["Norfloxacin","400 mg"],
+["Oxytocin",""],
+["Omeprazole","20 mg"],
+["Ondansetron","4 mg"],
+["Ofloxacin",""],
+["Oseltamivir","75 mg"],
+["Octreotide",""],
+["Phenoxymethyl penicillin",""],
+["Phenobarbitone",""],
+["Papain urea ointment",""],
+["Pantoprazole","40 mg"],
+["Phenytoin",""],
+["Povidone iodine",""],
+["Piperazillin+Tazobactam","4.5 g"],
+["Prednisolone","5 mg"],
+["Progesterone",""],
+["Propofol",""],
+["Propanolol","40 mg"],
+["Ranitidine","150 mg"],
+["Risperidone",""],
+["Serratiopeptidase","10 mg"],
+["Salbutamol",""],
+["Sodium valproate",""],
+["SSD cream",""],
+["Telmisartan","40 mg"],
+["Thyroxine",""],
+["TT",""],
+["Thiamine",""],
+["Tranexamic acid",""],
+["Trihexphenydyl",""],
+["UDCA",""],
+["Vancomycin",""],
+["Vildagliptin",""]
+];
+
+// Display drugs
+function displayDrugs(list) {
+
+    const output = document.getElementById("drugList");
+
+    output.innerHTML = "";
+
+    document.getElementById("count").textContent =
+        "Showing " + list.length + " drug entries";
+
+    if (list.length === 0) {
+        output.innerHTML =
+            '<div class="empty">No drug found!</div>';
+        return;
+    }
+
+    list.forEach((drug, index) => {
+
+        const card = document.createElement("div");
+        card.className = "drug-card";
+
+        const title = document.createElement("h3");
+        title.textContent = "💊 " + drug[0];
+
+        const serial = document.createElement("p");
+        serial.textContent = "Serial Number: " +
+            (drugs.indexOf(drug) + 1);
+
+        const strength = document.createElement("p");
+        strength.innerHTML = "<b>Strength: </b>";
+
+        const strengthValue = document.createElement("span");
+        strengthValue.textContent =
+            drug[1] || "Not Available";
+
+        strengthValue.className =
+            drug[1] ? "strength" : "missing";
+
+        strength.appendChild(strengthValue);
+
+        const dose = document.createElement("p");
+        dose.textContent = "Dose regimen: Not entered";
+
+        card.append(title, serial, strength, dose);
+        output.appendChild(card);
+    });
+}
+
+// Search
+document.getElementById("search")
+.addEventListener("input", function() {
+
+    const query = this.value.trim().toLowerCase();
+
+    const filtered = drugs.filter(drug =>
+        drug[0].toLowerCase().includes(query)
+    );
+
+    displayDrugs(filtered);
+});
+
+// Clear search
+function clearSearch() {
+    document.getElementById("search").value = "";
+    displayDrugs(drugs);
+}
+
+// Initial loading
+document.getElementById("total").textContent = drugs.length;
+
+displayDrugs(drugs);
+
+</script>
+
+</body>
+</html>
